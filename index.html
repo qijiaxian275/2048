@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>2048</title>
+    <meta name="description" content="在浏览器里合并相同数字，凑出 2048。">
+    <link rel="icon" href="favicon.ico">
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body>
+    <main class="app">
+      <header class="top">
+        <h1>2048</h1>
+        <p class="tagline">合并相同数字，凑出 2048。</p>
+        <div class="scores">
+          <div class="score-box">
+            <span>分数</span>
+            <strong id="score">0</strong>
+          </div>
+          <div class="score-box">
+            <span>最高分</span>
+            <strong id="best">0</strong>
+          </div>
+        </div>
+      </header>
+      <div class="toolbar">
+        <p class="hint">方向键或 WASD。手机上滑动棋盘。</p>
+        <div class="actions">
+          <button type="button" id="undo" class="secondary" disabled>撤销</button>
+          <button type="button" id="new-game">新游戏</button>
+        </div>
+      </div>
+      <div id="board" class="board" role="application" aria-label="2048 棋盘"></div>
+      <p id="status" class="sr-only" aria-live="polite"></p>
+    </main>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
