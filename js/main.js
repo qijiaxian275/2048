@@ -30,11 +30,12 @@ const overlayTitle = document.querySelector("#overlay-title");
 const overlayCopy = document.querySelector("#overlay-copy");
 
 let state = startState();
+const scripted = ["won", "over", "win"].includes(new URLSearchParams(location.search).get("demo"));
 let best = Math.max(readBest(), state.score);
 let locked = false;
 let queued = null;
 let playGen = 0;
-let bestSaved = storeBest(best);
+let bestSaved = scripted ? true : storeBest(best);
 
 function startState() {
   const demo = new URLSearchParams(location.search).get("demo");
@@ -97,7 +98,7 @@ function updateScores() {
   scoreEl.textContent = String(state.score);
   if (state.score > best) {
     best = state.score;
-    bestSaved = storeBest(best);
+    if (!scripted) bestSaved = storeBest(best);
   }
   bestEl.textContent = String(best);
   bestEl.title = bestSaved ? "" : "最高分没能保存到这台浏览器";
@@ -121,11 +122,15 @@ function updateOverlay() {
   } else {
     overlayTitle.textContent = "";
     overlayCopy.textContent = "";
+    statusEl.textContent = "";
+    if (overlay.contains(document.activeElement)) document.activeElement.blur();
   }
   undoBtn.disabled = !state.undo || locked;
-  if (wasHidden && !overlay.hidden) {
+  if (!overlay.hidden) {
     const focusTarget = win ? keepBtn : (state.undo ? overlayUndoBtn : overlayNewBtn);
-    focusTarget.focus();
+    const active = document.activeElement;
+    const focusInside = active && overlay.contains(active) && !active.hidden;
+    if (wasHidden || !focusInside) focusTarget.focus();
   }
 }
 
@@ -189,14 +194,17 @@ keepBtn.addEventListener("click", () => {
 
 window.addEventListener("keydown", (event) => {
   const direction = KEYS[event.key] || KEYS[event.key.toLowerCase()];
-  if (!direction) return;
+  if (!direction || event.altKey || event.ctrlKey || event.metaKey) return;
   event.preventDefault();
   play(direction);
 });
 
 let touch = null;
 boardEl.addEventListener("touchstart", (event) => {
-  if (event.touches.length !== 1) return;
+  if (event.touches.length !== 1) {
+    touch = null;
+    return;
+  }
   const point = event.touches[0];
   touch = { x: point.clientX, y: point.clientY };
 }, { passive: true });
